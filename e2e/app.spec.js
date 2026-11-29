@@ -16,6 +16,7 @@ test('the server sends the security headers', async ({ page }) => {
   const response = await page.request.get('/');
   const headers = response.headers();
   expect(headers['content-security-policy']).toContain("default-src 'self'");
+  expect(headers['content-security-policy']).not.toContain('unsafe-inline');
   expect(headers['x-content-type-options']).toBe('nosniff');
   expect(headers['permissions-policy']).toContain('camera=(self)');
 });

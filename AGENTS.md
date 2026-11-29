@@ -13,7 +13,8 @@ npm run deploy       # npm test, then wrangler deploy to production (Worker oche
 ```
 
 - Run `npm test` after any change under `public/js/`; `bundle.test.js` fails the suite if `oche.bundle.js` is stale.
-- Run `npm run test:e2e` before pushing any change to what the browser receives. It is not part of the deploy gate: the Workers Builds image cannot start Chromium.
+- Run `npm run test:e2e` before pushing any change to what the browser receives. The Workers Builds image cannot start Chromium, so CI (`.github/workflows/ci.yml`) runs `npm test` and `npm run test:e2e` on every pull request, and the `main` ruleset requires its `test` check before a squash merge.
+- The CSP's `style-src` has no `'unsafe-inline'`: no `style` attributes or `<style>` blocks in pages or generated markup. Use classes, or set `element.style` from code. `tests/pages.test.js` checks it.
 - The camera works only on `localhost` or over HTTPS. To test on a phone on the same network, run `npx wrangler dev --port 40460 --ip 0.0.0.0 --local-protocol https` and accept the self-signed certificate.
 - `allowScripts` in `package.json` pins the `esbuild` and `workerd` versions whose install scripts npm may run. Update it when a Wrangler upgrade changes those versions.
 - `public/index.html` also runs straight from disk (`file://`) through the bundle; that is the only reason the bundle exists.
