@@ -27,3 +27,13 @@ test('the privacy page asks search engines not to index it', () => {
 test('the footer links to the privacy page by file name', () => {
   assert.match(read('index.html'), /<a href="privacy\.html" data-i18n="footer\.privacy">/);
 });
+
+// style-src has no 'unsafe-inline', so style attributes and <style> blocks
+// would be ignored. Set styles from classes, or through element.style in code.
+test('the CSP allows no inline styles and the app writes none', () => {
+  assert.match(read('_headers'), /style-src 'self';/);
+  const files = ['index.html', 'privacy.html', ...fs.readdirSync(new URL('../public/js/', import.meta.url)).map((f) => `js/${f}`)];
+  for (const file of files.filter((f) => /\.(html|js)$/.test(f))) {
+    assert.doesNotMatch(read(file), /<style[\s>]|\sstyle=["'`$]|setAttribute\(\s*['"]style/, `${file}: move inline styles to style.css`);
+  }
+});
